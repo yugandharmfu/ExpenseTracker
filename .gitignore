@@ -1,0 +1,11 @@
+target/
+data/
+*.mv.db
+*.trace.db
+.idea/
+*.iml
+.env
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+.npm-cache/

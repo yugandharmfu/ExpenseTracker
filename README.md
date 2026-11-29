@@ -67,4 +67,3 @@ mvn spring-boot:run
 ```
 
 Open `http://localhost:8080/h2-console` and connect with JDBC URL `jdbc:h2:file:./data/expense-tracker`, username `sa`, and a blank password (unless you configured database credentials). Click **Connect**, then run `SELECT * FROM EXPENSES;`. The table appears after the application has started and Hibernate has initialized the database. Do not enable the H2 console in production.
-
