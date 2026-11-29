@@ -13,4 +13,5 @@ public record ExpenseRequest(
         @NotNull @DecimalMin(value = "0.01") BigDecimal amount,
         @NotBlank @Size(max = 120) String expenseDoneBy,
         @Size(max = 120) String updatedBy,
-        @NotBlank @Size(max = 200) String place) { }
+        @NotBlank @Size(max = 200) String place,
+        @NotBlank @Size(max = 40) String paymentMethod) { }

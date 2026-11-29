@@ -30,8 +30,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ExpenseExportService {
     private static final Logger log = LoggerFactory.getLogger(ExpenseExportService.class);
-    private static final String[] COLUMNS = {"ID", "Expense name", "Date", "Amount (INR)", "Expense done by", "Updated by", "Place", "Created at", "Updated at"};
-    private static final float[] COLUMN_WIDTHS = {31, 112, 58, 69, 84, 84, 82, 100, 100};
+    private static final String[] COLUMNS = {"ID", "Expense name", "Date", "Amount (INR)", "Expense done by", "Updated by", "Place", "Payment method", "Created at", "Updated at"};
+    private static final float[] COLUMN_WIDTHS = {31, 105, 52, 62, 76, 76, 72, 74, 96, 96};
     private static final float PDF_MARGIN = 28;
     private static final float PDF_ROW_HEIGHT = 23;
     private static final DateTimeFormatter GENERATED_AT = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm");
@@ -71,8 +71,9 @@ public class ExpenseExportService {
                 setText(row, 4, expense.expenseDoneBy());
                 setText(row, 5, expense.updatedBy());
                 setText(row, 6, expense.place());
-                setText(row, 7, expense.createdAt());
-                setText(row, 8, expense.updatedAt());
+                setText(row, 7, expense.paymentMethod());
+                setText(row, 8, expense.createdAt());
+                setText(row, 9, expense.updatedAt());
             }
 
             if (!expenses.isEmpty()) sheet.setAutoFilter(new org.apache.poi.ss.util.CellRangeAddress(0, expenses.size(), 0, COLUMNS.length - 1));
@@ -147,6 +148,7 @@ public class ExpenseExportService {
                 expense.date() == null ? "" : expense.date().toString(),
                 expense.amount() == null ? "INR 0.00" : "INR " + expense.amount().toPlainString(),
                 safePdfText(expense.expenseDoneBy()), safePdfText(expense.updatedBy()), safePdfText(expense.place()),
+                safePdfText(expense.paymentMethod()),
                 expense.createdAt() == null ? "" : expense.createdAt().toString(),
                 expense.updatedAt() == null ? "" : expense.updatedAt().toString()
         };

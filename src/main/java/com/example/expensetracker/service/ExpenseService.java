@@ -55,12 +55,19 @@ public class ExpenseService {
     @Transactional(readOnly = true)
     public List<ExpenseResponse> search(String name, String doneBy, String place, LocalDate from,
                                         LocalDate to, BigDecimal minAmount, BigDecimal maxAmount) {
-        return search(name, doneBy, place, from, to, minAmount, maxAmount, "date", "desc");
+        return search(name, doneBy, place, null, from, to, minAmount, maxAmount, "date", "desc");
     }
 
     @Transactional(readOnly = true)
     public List<ExpenseResponse> search(String name, String doneBy, String place, LocalDate from,
                                         LocalDate to, BigDecimal minAmount, BigDecimal maxAmount,
+                                        String sortBy, String direction) {
+        return search(name, doneBy, place, null, from, to, minAmount, maxAmount, sortBy, direction);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ExpenseResponse> search(String name, String doneBy, String place, String paymentMethod,
+                                        LocalDate from, LocalDate to, BigDecimal minAmount, BigDecimal maxAmount,
                                         String sortBy, String direction) {
         log.info("Searching expenses name={} doneBy={} place={} from={} to={} sortBy={} direction={}",
                 name, doneBy, place, from, to, sortBy, direction);
@@ -68,7 +75,7 @@ public class ExpenseService {
         String property = sortProperty(sortBy);
         Sort.Direction sortDirection = sortDirection(direction);
         List<ExpenseResponse> results = repository.findAll(
-                ExpenseRepository.SearchPredicates.matching(name, doneBy, place, from, to, minAmount, maxAmount),
+                ExpenseRepository.SearchPredicates.matching(name, doneBy, place, paymentMethod, from, to, minAmount, maxAmount),
                 Sort.by(sortDirection, property).and(Sort.by(Sort.Direction.DESC, "id")))
                 .stream().map(this::toResponse).toList();
         log.info("Expense search returned count={}", results.size());
@@ -79,13 +86,20 @@ public class ExpenseService {
     public ExpensePageResponse searchPage(String name, String doneBy, String place, LocalDate from,
                                           LocalDate to, BigDecimal minAmount, BigDecimal maxAmount,
                                           String sortBy, String direction, int page) {
+        return searchPage(name, doneBy, place, null, from, to, minAmount, maxAmount, sortBy, direction, page);
+    }
+
+    @Transactional(readOnly = true)
+    public ExpensePageResponse searchPage(String name, String doneBy, String place, String paymentMethod,
+                                          LocalDate from, LocalDate to, BigDecimal minAmount, BigDecimal maxAmount,
+                                          String sortBy, String direction, int page) {
         log.info("Searching expense page={} pageSize={} sortBy={} direction={}", page, PAGE_SIZE, sortBy, direction);
         if (page < 0) throw new IllegalArgumentException("page must be zero or greater");
         validateFilters(from, to, minAmount, maxAmount);
         String property = sortProperty(sortBy);
         Sort.Direction sortDirection = sortDirection(direction);
         Page<ExpenseResponse> results = repository.findAll(
-                ExpenseRepository.SearchPredicates.matching(name, doneBy, place, from, to, minAmount, maxAmount),
+                ExpenseRepository.SearchPredicates.matching(name, doneBy, place, paymentMethod, from, to, minAmount, maxAmount),
                 PageRequest.of(page, PAGE_SIZE, Sort.by(sortDirection, property).and(Sort.by(Sort.Direction.DESC, "id"))))
                 .map(this::toResponse);
         log.info("Expense page returned page={} count={} total={}", page, results.getNumberOfElements(), results.getTotalElements());
@@ -154,9 +168,10 @@ public class ExpenseService {
         expense.setExpenseDoneBy(request.expenseDoneBy().trim());
         expense.setUpdatedBy(request.updatedBy() == null ? null : request.updatedBy().trim());
         expense.setPlace(request.place().trim());
+        expense.setPaymentMethod(request.paymentMethod().trim());
     }
     private ExpenseResponse toResponse(Expense e) {
         return new ExpenseResponse(e.getId(), e.getExpenseName(), e.getDate(), e.getAmount(), e.getExpenseDoneBy(),
-                e.getUpdatedBy(), e.getPlace(), e.getCreatedAt(), e.getUpdatedAt());
+                e.getUpdatedBy(), e.getPlace(), e.getPaymentMethod(), e.getCreatedAt(), e.getUpdatedAt());
     }
 }

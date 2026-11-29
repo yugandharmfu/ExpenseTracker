@@ -25,6 +25,8 @@ public class Expense {
     private String updatedBy;
     @Column(nullable = false, length = 200)
     private String place;
+    @Column(name = "payment_method", length = 40)
+    private String paymentMethod;
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
     @Column(nullable = false)
@@ -45,6 +47,8 @@ public class Expense {
     public void setUpdatedBy(String updatedBy) { this.updatedBy = updatedBy; }
     public String getPlace() { return place; }
     public void setPlace(String place) { this.place = place; }
+    public String getPaymentMethod() { return paymentMethod; }
+    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

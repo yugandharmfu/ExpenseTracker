@@ -47,13 +47,14 @@ public class ExpenseController {
     @GetMapping
     public ExpensePageResponse search(@RequestParam(required = false) String name,
             @RequestParam(required = false) String doneBy, @RequestParam(required = false) String place,
+            @RequestParam(required = false) String paymentMethod,
             @RequestParam(required = false) LocalDate from, @RequestParam(required = false) LocalDate to,
             @RequestParam(required = false) BigDecimal minAmount, @RequestParam(required = false) BigDecimal maxAmount,
             @RequestParam(defaultValue = "date") String sortBy,
             @RequestParam(defaultValue = "desc") String direction,
             @RequestParam(defaultValue = "0") int page) {
         log.info("HTTP search expenses name={} doneBy={} place={} sortBy={} direction={} page={}", name, doneBy, place, sortBy, direction, page);
-        return service.searchPage(name, doneBy, place, from, to, minAmount, maxAmount, sortBy, direction, page);
+        return service.searchPage(name, doneBy, place, paymentMethod, from, to, minAmount, maxAmount, sortBy, direction, page);
     }
 
     @GetMapping("/summary")
