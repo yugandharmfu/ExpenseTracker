@@ -236,7 +236,7 @@ function StatCard({ icon, label, value, note, tone }) {
 
 function ExpensesPage() {
   const { expenses, pageData, loading, error, load } = useExpenses();
-  const [filters, setFilters] = useState({ name: '', doneBy: '', place: '', from: '', to: '', minAmount: '', maxAmount: '' });
+  const [filters, setFilters] = useState({ name: '', doneBy: '', place: '', paymentMethod: '', from: '', to: '', minAmount: '', maxAmount: '' });
   const [showFilters, setShowFilters] = useState(false);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState({ sortBy: 'date', direction: 'desc' });
@@ -246,7 +246,7 @@ function ExpensesPage() {
   };
   const apply = (event) => { event.preventDefault(); loadPage(0); };
   const reset = () => {
-    const emptyFilters = { name: '', doneBy: '', place: '', from: '', to: '', minAmount: '', maxAmount: '' };
+    const emptyFilters = { name: '', doneBy: '', place: '', paymentMethod: '', from: '', to: '', minAmount: '', maxAmount: '' };
     setFilters(emptyFilters); setQuery(''); loadPage(0, emptyFilters, '');
   };
   const searchQuick = (event) => { const value = event.target.value; setQuery(value); if (!value) loadPage(0, filters, ''); };
@@ -259,18 +259,19 @@ function ExpensesPage() {
     const nextPage = expenses.length === 1 && pageData.page > 0 ? pageData.page - 1 : pageData.page;
     loadPage(nextPage);
   };
-  const filtered = query && !filters.name ? expenses.filter(e => `${e.expenseName} ${e.expenseDoneBy} ${e.place}`.toLowerCase().includes(query.toLowerCase())) : expenses;
+  const filtered = query && !filters.name ? expenses.filter(e => `${e.expenseName} ${e.expenseDoneBy} ${e.place} ${e.paymentMethod || ''}`.toLowerCase().includes(query.toLowerCase())) : expenses;
   return <>
     <div className="page-heading"><div><p className="eyebrow">YOUR SPENDING HISTORY</p><h1>All expenses</h1><p className="page-subtitle">Search, review, and manage every expense.</p></div><div className="heading-actions"><ExportActions/><Link className="button button-primary" to="/expenses/new"><Icon name="plus" size={18}/>Add expense</Link></div></div>
     <section className="panel expenses-panel">
       <form className="search-toolbar" onSubmit={apply}>
-        <div className="search-input-wrap"><Icon name="search" size={18}/><input value={query} onChange={searchQuick} placeholder="Search expenses, people, places…" aria-label="Search expenses"/><button className="button button-primary search-button" type="submit">Search</button></div>
+        <div className="search-input-wrap"><Icon name="search" size={18}/><input value={query} onChange={searchQuick} placeholder="Search expenses, people, places, methods…" aria-label="Search expenses"/><button className="button button-primary search-button" type="submit">Search</button></div>
         <button className={`button button-secondary filter-toggle ${showFilters ? 'selected' : ''}`} type="button" onClick={() => setShowFilters(v => !v)}><Icon name="calendar" size={17}/>Filters</button>
       </form>
       {showFilters && <form className="filter-grid" onSubmit={apply}>
         <label>Expense name<input value={filters.name} onChange={e => setFilters({...filters,name:e.target.value})} placeholder="e.g. Groceries"/></label>
         <label>Paid by<input value={filters.doneBy} onChange={e => setFilters({...filters,doneBy:e.target.value})} placeholder="Name"/></label>
         <label>Place<input value={filters.place} onChange={e => setFilters({...filters,place:e.target.value})} placeholder="City or store"/></label>
+        <label>Payment method<select value={filters.paymentMethod} onChange={e => setFilters({...filters,paymentMethod:e.target.value})}><option value="">All methods</option>{PAYMENT_METHODS.map(method => <option key={method} value={method}>{method}</option>)}</select></label>
         <label>From date<input type="date" value={filters.from} onChange={e => setFilters({...filters,from:e.target.value})}/></label>
         <label>To date<input type="date" value={filters.to} onChange={e => setFilters({...filters,to:e.target.value})}/></label>
         <label>Min amount<input type="number" min="0" step="0.01" value={filters.minAmount} onChange={e => setFilters({...filters,minAmount:e.target.value})}/></label>
@@ -315,10 +316,10 @@ function ExpenseTable({ expenses, onDeleted, compact = false, sortable = false, 
       </button>
     </th>;
   };
-  return <div className="table-wrap">{error && <div className="inline-error">{error}</div>}<table className="expense-table"><thead><tr><th>Expense</th>{sortableHeader('Date', 'date')}{sortableHeader('Paid by', 'paidBy')}<th>Place</th>{sortableHeader('Amount', 'amount', 'amount-head')}<th><span className="sr-only">Actions</span></th></tr></thead><tbody>
+  return <div className="table-wrap">{error && <div className="inline-error">{error}</div>}<table className="expense-table"><thead><tr><th>Expense</th>{sortableHeader('Date', 'date')}{sortableHeader('Paid by', 'paidBy')}<th>Place</th><th>Payment method</th>{sortableHeader('Amount', 'amount', 'amount-head')}<th><span className="sr-only">Actions</span></th></tr></thead><tbody>
     {expenses.map(expense => <tr key={expense.id}>
       <td><div className="expense-name-cell"><span className="expense-avatar">{(expense.expenseName || 'E').slice(0,1).toUpperCase()}</span><div><strong>{expense.expenseName}</strong><span>#{expense.id}</span></div></div></td>
-      <td className="muted-cell">{formatDate(expense.date)}</td><td className="muted-cell">{expense.expenseDoneBy}</td><td className="muted-cell place-cell"><span className="place-dot"/>{expense.place}</td>
+      <td className="muted-cell">{formatDate(expense.date)}</td><td className="muted-cell">{expense.expenseDoneBy}</td><td className="muted-cell place-cell"><span className="place-dot"/>{expense.place}</td><td className="muted-cell">{expense.paymentMethod || 'Not recorded'}</td>
       <td className="amount-cell">{money(expense.amount)}</td><td><div className="row-actions"><button className="icon-button" title="Edit expense" aria-label={`Edit ${expense.expenseName}`} onClick={() => navigate(`/expenses/${expense.id}/edit`)}><Icon name="edit" size={17}/></button><button className="icon-button danger-hover" title="Delete expense" aria-label={`Delete ${expense.expenseName}`} disabled={deleting === expense.id} onClick={() => remove(expense)}><Icon name="trash" size={17}/></button></div></td>
     </tr>)}
   </tbody></table></div>;
@@ -327,13 +328,13 @@ function ExpenseTable({ expenses, onDeleted, compact = false, sortable = false, 
 function ExpenseFormPage({ mode }) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ expenseName: '', date: new Date().toISOString().slice(0,10), amount: '', expenseDoneBy: '', updatedBy: '', place: '' });
+  const [form, setForm] = useState({ expenseName: '', date: new Date().toISOString().slice(0,10), amount: '', expenseDoneBy: '', updatedBy: '', place: '', paymentMethod: '' });
   const [loading, setLoading] = useState(mode === 'edit');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
     if (mode !== 'edit') return;
-    api(`/expenses/${id}`).then(data => setForm({ expenseName: data.expenseName || '', date: data.date || '', amount: data.amount || '', expenseDoneBy: data.expenseDoneBy || '', updatedBy: data.updatedBy || '', place: data.place || '' }))
+    api(`/expenses/${id}`).then(data => setForm({ expenseName: data.expenseName || '', date: data.date || '', amount: data.amount || '', expenseDoneBy: data.expenseDoneBy || '', updatedBy: data.updatedBy || '', place: data.place || '', paymentMethod: data.paymentMethod || '' }))
       .catch(e => setError(e.message || 'Could not load this expense.')).finally(() => setLoading(false));
   }, [id, mode]);
   const change = (key) => (event) => setForm(current => ({ ...current, [key]: event.target.value }));
@@ -359,6 +360,7 @@ function ExpenseFormPage({ mode }) {
           <label>Amount <em>*</em><div className="amount-input"><span>₹</span><input type="number" min="0.01" step="0.01" value={form.amount} onChange={change('amount')} placeholder="0.00" required/></div></label>
           <label>Paid by <em>*</em><input maxLength="120" value={form.expenseDoneBy} onChange={change('expenseDoneBy')} placeholder="Who made this expense?" required/></label>
           <label>Place <em>*</em><input maxLength="200" value={form.place} onChange={change('place')} placeholder="City, shop, or location" required/></label>
+          <label>Payment method <em>*</em><select value={form.paymentMethod} onChange={change('paymentMethod')} required><option value="" disabled>Select a payment method</option>{PAYMENT_METHODS.map(method => <option key={method} value={method}>{method}</option>)}</select></label>
           <label className="span-2">Updated by<input maxLength="120" value={form.updatedBy} onChange={change('updatedBy')} placeholder="Optional"/></label>
         </div>
         <div className="form-footer"><span><span className="status-dot"/>Saved to your expense database</span><div><button type="button" className="button button-secondary" onClick={() => navigate('/expenses')}>Cancel</button><button className="button button-primary" disabled={saving}>{saving ? 'Saving…' : mode === 'edit' ? 'Save changes' : 'Add expense'}<Icon name="arrow" size={16}/></button></div></div>
@@ -370,6 +372,7 @@ function ExpenseFormPage({ mode }) {
 function EmptyState({ onAdd, searched }) {
   return <div className="empty-state"><div className="empty-icon"><Icon name={searched ? 'search' : 'wallet'} size={24}/></div><h3>{searched ? 'No matching expenses' : 'No expenses yet'}</h3><p>{searched ? 'Try a different name, person, or place.' : 'Add your first expense and it will show up here.'}</p>{!searched && <button className="button button-secondary" onClick={onAdd}><Icon name="plus" size={17}/>Add an expense</button>}</div>;
 }
+const PAYMENT_METHODS = ['Cash', 'Credit Card', 'Debit Card', 'UPI', 'Bank Transfer', 'Other'];
 function LoadingState() { return <div className="loading-state"><span className="spinner"/>Loading your expenses…</div>; }
 function ErrorBanner({ message, onRetry }) { return <div className="error-banner" role="alert"><span>{message}</span>{onRetry && <button onClick={onRetry}>Try again</button>}</div>; }
 function money(value) { return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(Number(value) || 0); }
